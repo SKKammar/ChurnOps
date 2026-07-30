@@ -12,19 +12,33 @@ class Winsorizer(BaseEstimator, TransformerMixin):
         self.bounds = {}
 
     def fit(self, X, y=None):
-        for col in X.columns:
-            if np.issubdtype(X[col].dtype, np.number):
-                q1 = X[col].quantile(0.25)
-                q3 = X[col].quantile(0.75)
-                iqr = q3 - q1
-                self.bounds[col] = (q1 - self.multiplier * iqr, q3 + self.multiplier * iqr)
+        import pandas as pd
+        # X is usually a numpy array here because it comes after SimpleImputer
+        if isinstance(X, pd.DataFrame):
+            X = X.values
+        
+        for col_idx in range(X.shape[1]):
+            col_data = X[:, col_idx]
+            q1 = np.percentile(col_data, 25)
+            q3 = np.percentile(col_data, 75)
+            iqr = q3 - q1
+            self.bounds[col_idx] = (q1 - self.multiplier * iqr, q3 + self.multiplier * iqr)
         return self
 
     def transform(self, X, y=None):
-        X_new = X.copy()
-        for col, (lower, upper) in self.bounds.items():
-            if col in X_new.columns:
-                X_new[col] = np.clip(X_new[col], lower, upper)
+        import pandas as pd
+        is_df = isinstance(X, pd.DataFrame)
+        if is_df:
+            X_new = X.values.copy()
+        else:
+            X_new = X.copy()
+            
+        for col_idx, (lower, upper) in self.bounds.items():
+            if col_idx < X_new.shape[1]:
+                X_new[:, col_idx] = np.clip(X_new[:, col_idx], lower, upper)
+                
+        if is_df:
+            return pd.DataFrame(X_new, columns=X.columns, index=X.index)
         return X_new
 
 def get_preprocessor(numerical_cols, categorical_cols):

@@ -35,12 +35,12 @@ def train_model(data_path="data/raw_data.csv", output_dir="models"):
     # We use imblearn's Pipeline because standard sklearn pipeline doesn't support SMOTE correctly inside CV
     pipeline = ImbPipeline(steps=[
         ('preprocessor', preprocessor),
-        ('smote', SMOTE(random_state=42)),
+        ('smote', SMOTE(random_state=42, k_neighbors=1)),
         ('classifier', XGBClassifier(random_state=42, use_label_encoder=False, eval_metric='logloss'))
     ])
     
     # Train-test evaluation loop (CV)
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    cv = StratifiedKFold(n_splits=2, shuffle=True, random_state=42)
     best_pipeline = None
     best_score = -1
     

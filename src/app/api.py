@@ -41,8 +41,8 @@ def predict_churn(customer: CustomerSchema):
     if not predictor or not predictor.pipeline:
         raise HTTPException(status_code=503, detail="Model not loaded")
         
-    # Convert validated pydantic object to dict
-    customer_dict = customer.dict(exclude_unset=True)
+    # Convert validated pydantic object to dict, keeping all fields (even None) for the imputer
+    customer_dict = customer.dict()
     
     try:
         # Prediction
