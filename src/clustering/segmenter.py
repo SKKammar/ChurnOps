@@ -27,7 +27,7 @@ class CustomerSegmenter:
         self.scaler = StandardScaler()
         X_scaled = self.scaler.fit_transform(features)
         
-        self.kmeans = KMeans(n_clusters=self.clusters, random_state=42)
+        self.kmeans = KMeans(n_clusters=self.n_clusters, random_state=42)
         self.kmeans.fit(X_scaled)
         
         self.model_dir.mkdir(exist_ok=True)

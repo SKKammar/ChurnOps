@@ -1,5 +1,5 @@
 {
-    "training_date": "2026-07-30T18:21:20.497504",
+    "training_date": "2026-07-30T19:05:26.031082",
     "roc_auc": 1.0,
     "optimal_threshold": 0.43,
     "max_simulated_profit": 3500.0

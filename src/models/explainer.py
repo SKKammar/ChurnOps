@@ -25,14 +25,18 @@ class ModelExplainer:
             shap_values = self.explainer.shap_values(X_trans)
             
             # Reconstruct feature names (approximate, since OneHotEncoder expands them)
-            # For simplicity in this prod code, we will mock top 3 features based on index 
-            # if we can't extract precise names easily from ColumnTransformer.
+            try:
+                feature_names = preprocessor.get_feature_names_out()
+            except:
+                feature_names = [f"Feature_{i}" for i in range(X_trans.shape[1])]
             
-            # Extract top 3 features (Mocked for safety if get_feature_names_out fails)
-            # In a true prod scenario, we would map get_feature_names_out() to shap_values.
+            import numpy as np
+            shap_abs = np.abs(shap_values[0])
+            top_indices = np.argsort(shap_abs)[::-1][:3] # Top 3 features
+            
             return {
-                "Feature_1_impact": float(shap_values[0][0]),
-                "Feature_2_impact": float(shap_values[0][1] if len(shap_values[0])>1 else 0),
+                feature_names[i]: float(shap_values[0][i])
+                for i in top_indices
             }
             
         except Exception as e:

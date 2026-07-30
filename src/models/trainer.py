@@ -60,6 +60,11 @@ def train_model(data_path="data/raw_data.csv", output_dir="models"):
     full_preds_proba = best_pipeline.predict_proba(X)[:, 1]
     optimal_thresh, max_profit = optimize_threshold(y, full_preds_proba)
     
+    # Train customer segmenter
+    from src.clustering.segmenter import CustomerSegmenter
+    segmenter = CustomerSegmenter(model_dir=output_dir)
+    segmenter.train(df)
+    
     # Save Artifacts
     joblib.dump(best_pipeline, f"{output_dir}/pipeline.joblib")
     
