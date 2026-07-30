@@ -3,32 +3,88 @@ import requests
 import pandas as pd
 import json
 
-st.set_page_config(page_title="ChurnOps Dashboard", layout="wide", page_icon="📈")
+st.set_page_config(page_title="ChurnOps Dashboard", layout="wide")
 API_URL = "http://localhost:8000"
 
-st.title("🛍️ ChurnOps: E-Commerce Retention Engine")
-
-# --- Guide / Welcome Section ---
+# --- Formal CSS Styling ---
 st.markdown("""
-<div style="background-color: #f0f2f6; padding: 20px; border-radius: 10px; margin-bottom: 25px;">
-    <h3 style="margin-top: 0;">📌 Why This Application is Necessary</h3>
-    <p>Customer acquisition is <strong>5 to 7 times more expensive</strong> than retaining an existing customer. In the highly competitive Indian e-commerce market, blindly sending out discounts drains revenue, while doing nothing causes you to lose high-value shoppers.</p>
-    <p><strong>What does this tool do?</strong><br>
-    This application uses an advanced Machine Learning pipeline (XGBoost + SMOTE) to analyze behavioral data. It predicts the exact probability that a customer will churn, explains <i>why</i> they are leaving using AI explainability (SHAP), and calculates the real Net Profit (in ₹) gained by launching targeted retention campaigns.</p>
+<style>
+    /* Main background */
+    .stApp {
+        background-color: #F8F9FA;
+    }
+    
+    /* Typographic adjustments */
+    h1, h2, h3, h4, h5, h6 {
+        color: #1A365D;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    /* Clean, solid card styling for the guide and containers */
+    .corporate-card {
+        background-color: #FFFFFF;
+        padding: 25px;
+        border: 1px solid #E2E8F0;
+        border-radius: 4px;
+        margin-bottom: 30px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        color: #2D3748;
+    }
+    
+    .corporate-card h3 {
+        margin-top: 0;
+        border-bottom: 2px solid #E2E8F0;
+        padding-bottom: 10px;
+        color: #2B6CB0;
+    }
+    
+    .corporate-card h4 {
+        margin-top: 20px;
+        color: #4A5568;
+    }
+    
+    /* Subdued metrics */
+    div[data-testid="stMetricValue"] {
+        color: #2C5282;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+st.title("ChurnOps: Enterprise Retention Engine")
+
+# --- Expanded Business Guide ---
+st.markdown("""
+<div class="corporate-card">
+    <h3>Executive Summary & User Guide</h3>
+    
+    <h4>1. Business Objective</h4>
+    <p>Customer acquisition in the Indian e-commerce market is increasingly expensive. Blindly distributing discounts to all users degrades profit margins, while taking no action leads to the loss of high-value shoppers. This application provides a targeted, data-driven approach to customer retention.</p>
+    
+    <h4>2. Core Capabilities</h4>
+    <ul>
+        <li><strong>Risk Prediction:</strong> Utilizes an XGBoost machine learning model trained on historical behavioral data to calculate the exact probability of customer churn.</li>
+        <li><strong>AI Explainability:</strong> Employs SHAP (SHapley Additive exPlanations) to isolate the specific features driving a customer's risk score, enabling targeted interventions.</li>
+        <li><strong>Automated Segmentation:</strong> Uses K-Means clustering to categorize at-risk users into distinct cohorts (e.g., High-Value Loyalists vs. Discount Seekers).</li>
+        <li><strong>ROI Optimization:</strong> Calculates the expected financial impact (in INR) of retention campaigns by weighing Customer Lifetime Value (CLV) against intervention costs.</li>
+    </ul>
+
+    <h4>3. Operational Security & Privacy</h4>
+    <p>This system runs entirely on internal infrastructure. No customer personally identifiable information (PII) is required for inference—only anonymized behavioral metrics (e.g., tenure, order count). All predictions are processed locally without exposure to third-party APIs.</p>
 </div>
 """, unsafe_allow_html=True)
 
-tab1, tab2, tab3 = st.tabs(["🎯 Single Predictor", "📁 Batch Upload", "💰 Business ROI Calculator"])
+tab1, tab2, tab3 = st.tabs(["Single Predictor", "Batch Processing", "Business ROI Calculator"])
 
 with tab1:
     st.header("Predict Single Customer Risk")
-    st.markdown("Enter the customer's recent behavioral metrics to generate a real-time churn probability.")
+    st.markdown("Enter the customer's recent behavioral metrics to generate a real-time risk profile.")
     
+    st.markdown('<div class="corporate-card">', unsafe_allow_html=True)
     col1, col2 = st.columns(2)
     with col1:
         tenure = st.number_input("Tenure (Months on platform)", min_value=0, value=4)
         complain = st.selectbox("Did they complain in the last month?", [0, 1], index=1)
-        cashback = st.number_input("Average Cashback Amount (₹)", min_value=0.0, value=500.0)
+        cashback = st.number_input("Average Cashback Amount (INR)", min_value=0.0, value=500.0)
         city_tier = st.selectbox("City Tier (1 = Metro, 3 = Rural)", [1, 2, 3])
     with col2:
         last_order = st.number_input("Days Since Last Order", min_value=0, value=10)
@@ -52,30 +108,34 @@ with tab1:
             if res.status_code == 200:
                 data = res.json()
                 
+                st.markdown("<hr/>", unsafe_allow_html=True)
                 # Visual Risk Indicator
-                risk_color = "red" if data['risk_tier'] == "High" else "orange" if data['risk_tier'] == "Medium" else "green"
+                risk_color = "#E53E3E" if data['risk_tier'] == "High" else "#DD6B20" if data['risk_tier'] == "Medium" else "#38A169"
                 st.markdown(f"<h3 style='color: {risk_color}'>Churn Probability: {data['churn_probability']:.2%}</h3>", unsafe_allow_html=True)
                 
                 st.write(f"**Assigned Segment:** {data['assigned_segment']}")
                 
                 st.subheader("Top Contributing Factors")
-                st.info("These are the main reasons driving this customer's current risk score:")
+                st.info("Primary variables driving this risk assessment:")
                 st.json(data['contributing_factors'])
             else:
                 st.error(f"Error: {res.text}")
         except Exception as e:
-            st.error(f"API Connection Error: {e}. Is the FastAPI server running?")
+            st.error(f"System Connection Error: {e}. Please ensure the backend service is operational.")
+    st.markdown('</div>', unsafe_allow_html=True)
 
 with tab2:
-    st.header("Batch Upload (Daily Cohort)")
-    st.markdown("Upload a CSV export of today's active users to score them all at once.")
-    uploaded_file = st.file_uploader("Upload CSV of Customers", type=['csv'])
+    st.header("Batch Processing (Daily Cohort)")
+    st.markdown("Upload a CSV export of active users to process bulk scoring.")
+    
+    st.markdown('<div class="corporate-card">', unsafe_allow_html=True)
+    uploaded_file = st.file_uploader("Upload CSV Data", type=['csv'])
     
     if uploaded_file is not None:
         df = pd.read_csv(uploaded_file)
         st.write(f"Loaded {len(df)} records.")
         
-        if st.button("Score Batch Cohort", type="primary"):
+        if st.button("Execute Batch Scoring", type="primary"):
             results = []
             progress_bar = st.progress(0)
             for i, row in df.iterrows():
@@ -101,29 +161,32 @@ with tab2:
             
             st.dataframe(final_df.head(20))
             st.download_button(
-                "📥 Download Scored Data",
+                "Download Scored Dataset",
                 final_df.to_csv(index=False),
                 "scored_customers.csv",
                 "text/csv"
             )
+    st.markdown('</div>', unsafe_allow_html=True)
 
 with tab3:
     st.header("Business ROI Calculator")
-    st.markdown("Adjust the parameters to see the estimated Net Monetary Gain (in ₹) of intervening on high-risk customers based on this model's accuracy.")
+    st.markdown("Model the financial impact of retention strategies based on algorithm performance.")
     
-    clv = st.slider("Average Customer LTV (₹)", min_value=1000, max_value=50000, value=15000, step=1000)
-    offer_cost = st.slider("Cost of Retention Offer / Discount (₹)", min_value=0, max_value=2000, value=500, step=50)
+    st.markdown('<div class="corporate-card">', unsafe_allow_html=True)
+    clv = st.slider("Average Customer LTV (INR)", min_value=1000, max_value=50000, value=15000, step=1000)
+    offer_cost = st.slider("Cost of Retention Offer / Intervention (INR)", min_value=0, max_value=2000, value=500, step=50)
     
-    st.info("Assuming a test set of 1,000 Indian users with a 15% baseline churn rate:")
+    st.info("Simulation Parameters: 1,000 active users, 15% baseline churn rate.")
     
     # 91% recall from our model training, 20% False Positive Rate
     tp = 150 * 0.91 
     fp = 850 * 0.20 
     
     net_profit = (tp * clv) - (fp * offer_cost)
-    st.metric(label="Estimated Net Monthly Profit via Model Intervention", value=f"₹ {net_profit:,.2f}")
+    st.metric(label="Estimated Net Monthly Profit via Intervention", value=f"INR {net_profit:,.2f}")
     
     if net_profit > 0:
-        st.success("✅ This model is currently driving a positive ROI. Deploying these discounts makes financial sense.")
+        st.success("STATUS: POSITIVE ROI. The current model threshold supports profitable intervention.")
     else:
-        st.error("❌ Negative ROI. The cost of the retention offer is too high compared to the Customer LTV. Adjust your strategy.")
+        st.error("STATUS: NEGATIVE ROI. Intervention costs exceed retained value. Adjust strategy.")
+    st.markdown('</div>', unsafe_allow_html=True)
