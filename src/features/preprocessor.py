@@ -40,6 +40,10 @@ class Winsorizer(BaseEstimator, TransformerMixin):
         if is_df:
             return pd.DataFrame(X_new, columns=X.columns, index=X.index)
         return X_new
+        
+    def get_feature_names_out(self, input_features=None):
+        return input_features
+
 
 def get_preprocessor(numerical_cols, categorical_cols):
     """Returns the sklearn Pipeline for preprocessing."""
